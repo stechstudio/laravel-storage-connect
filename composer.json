@@ -12,11 +12,16 @@
             "name": "Joseph Szobody",
             "email": "joseph@stechstudio.com",
             "homepage": "https://stechstudio.com"
+        },
+        {
+            "name": "David Palmer",
+            "email": "dp@stechstudio.com"
         }
     ],
     "require": {
         "google/apiclient": "^2.2",
-        "stechstudio/dropbox-php-sdk": "dev-master",
+        "spatie/flysystem-dropbox": "^3.0",
+        "spatie/dropbox-api": "^1.17",
         "socialiteproviders/dropbox": "^4.0",
         "socialiteproviders/google": "^3.0||^4.0",
         "stechstudio/backoff": "^1.0"
@@ -54,11 +59,5 @@
                 "Skeleton": "STS\\StorageConnect\\StorageConnectFacade"
             }
         }
-    },
-    "repositories": [
-        {
-            "type": "git",
-            "url": "git@github.com:stechstudio/dropbox-php-sdk.git"
-        }
-    ]
+    }
 }

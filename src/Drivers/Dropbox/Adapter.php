@@ -4,10 +4,8 @@ namespace STS\StorageConnect\Drivers\Dropbox;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
-use Kunnu\Dropbox\Dropbox;
-use Kunnu\Dropbox\DropboxApp;
-use Kunnu\Dropbox\Exceptions\DropboxClientException;
-use Kunnu\Dropbox\Models\FileMetadata;
+use Spatie\Dropbox\Client;
+use Spatie\Dropbox\Exceptions\BadRequest;
 use STS\StorageConnect\Drivers\AbstractAdapter;
 use STS\StorageConnect\Exceptions\UploadException;
 use STS\StorageConnect\Models\CloudStorage;
@@ -16,7 +14,7 @@ use STS\StorageConnect\UploadRequest;
 use STS\StorageConnect\UploadResponse;
 
 /**
- * @method Dropbox service()
+ * @method Client service()
  */
 class Adapter extends AbstractAdapter
 {
@@ -48,7 +46,8 @@ class Adapter extends AbstractAdapter
      */
     public function getQuota()
     {
-        $usage = $this->service()->getSpaceUsage();
+        // https://www.dropbox.com/developers/documentation/http/documentation#users-get_space_usage
+        $usage = $this->service()->rpcEndpointRequest('users/get_space_usage', []);
 
         return new Quota(Arr::get($usage, "allocation.allocated", 0), Arr::get($usage, "used", 0));
     }
@@ -62,25 +61,28 @@ class Adapter extends AbstractAdapter
     public function upload(UploadRequest $request)
     {
         try {
-            if (Str::startsWith($request->getSourcePath(), "http")) {
-                return new UploadResponse($request, $this->service()->saveUrl($request->getDestinationPath(), $request->getSourcePath()), true);
-            }
+            return new UploadResponse(
+                $request,
+                $this->service()->upload(
+                    $request->getDestinationPath(),
 
-            return new UploadResponse($request, $this->service()->upload(new File($request->getSourcePath()), $request->getDestinationPath(), [
-                'mode' => 'overwrite'
-            ]));
-        } catch (DropboxClientException $e) {
+                    [
+                        'mode' => 'overwrite'
+                    ]
+                )
+            );
+        } catch (BadRequest $e) {
             throw $this->handleUploadException($e, new UploadException($request, $e));
         }
     }
 
     /**
-     * @param DropboxClientException $dropbox
+     * @param BadRequest $dropbox
      * @param UploadException $upload
      *
      * @return UploadException
      */
-    protected function handleUploadException(DropboxClientException $dropbox, UploadException $upload)
+    protected function handleUploadException(BadRequest $dropbox, UploadException $upload)
     {
         // First check for connection failure
         if (Str::contains($dropbox->getMessage(), "Connection timed out")) {
@@ -121,31 +123,6 @@ class Adapter extends AbstractAdapter
      */
     public function checkUploadStatus(UploadResponse $response)
     {
-        try {
-            $result = $this->service()->checkJobStatus($response->getOriginal());
-        } catch (DropboxClientException $e) {
-            throw $this->handleUploadException($e, new UploadException($response->getRequest(), $e));
-        }
-
-        if ($result instanceof FileMetadata) {
-            return new UploadResponse($response->getRequest(), $result);
-        }
-
-        if ($result == "in_progress") {
-            return $response;
-        }
-
-        if($result == "failed") {
-            throw new UploadException($response->getRequest(), null, "Async upload failed");
-        }
-
-        // At this point we seem to have an unexpected result from Dropbox. If we have tried at least
-        // 10 times, I think it's worth just failing at this point.
-        if ($response->getStatusChecks() > 10) {
-            throw new UploadException($response->getRequest(), null, 'Unexpected response from Dropbox when checking on async job: ' . $result);
-        }
-
-        // Ok then, we'll keep retrying
         return $response;
     }
 
@@ -158,22 +135,21 @@ class Adapter extends AbstractAdapter
     {
         try {
             return $this->service()->getMetadata($remotePath) instanceof FileMetadata;
-        } catch(DropboxClientException $e) {
+        } catch(BadRequest $e) {
             return false;
         }
     }
 
     /**
-     * @return Dropbox
+     * @return Client
      */
     protected function makeService()
     {
-        $service = new Dropbox(
-            new DropboxApp($this->config['client_id'], $this->config['client_secret']),
-            ['random_string_generator' => 'openssl']
+        $service = new Client(
+            [$this->config['client_id'], $this->config['client_secret']]
         );
 
-        $service->setAccessToken(Arr::get($this->token, "access_token"));
+        $service->setAccessToken(Arr::get($this->token, 'access_token'));
 
         return $service;
     }
