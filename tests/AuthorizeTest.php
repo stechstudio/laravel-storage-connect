@@ -45,6 +45,12 @@ class AuthorizeTest extends TestCase
         $this->assertEquals('www.mysite.com', $this->getParseRedirectUri()['host']);
     }
 
+    public function testDropboxRequestsOfflineAccess()
+    {
+        // Offline access is what yields a refresh_token for background uploads
+        $this->assertEquals('offline', $this->getQuery()['token_access_type']);
+    }
+
     public function testFinalRedirectSet()
     {
         $this->getResponse("/final-redirect");
