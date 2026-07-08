@@ -1,7 +1,7 @@
 <?php
 namespace STS\StorageConnect\Tests;
 
-use Kunnu\Dropbox\Dropbox;
+use Spatie\Dropbox\Client;
 use STS\StorageConnect\Drivers\Dropbox\Adapter;
 use STS\StorageConnect\Drivers\Dropbox\Provider;
 use STS\StorageConnect\StorageConnectFacade;
@@ -12,6 +12,15 @@ class DropboxTest extends DriverTestCase
 
     protected $adapterClass = Adapter::class;
     protected $providerClass = Provider::class;
+
+    // A realistic offline-access token response, verifying the whole payload
+    // (refresh_token included) survives the auth flow into storage
+    protected $token = [
+        'access_token'  => 'ABCDEFG',
+        'token_type'    => 'bearer',
+        'expires_in'    => 14400,
+        'refresh_token' => 'HIJKLMN',
+    ];
 
     protected function setUp(): void
     {
@@ -24,7 +33,7 @@ class DropboxTest extends DriverTestCase
     {
         $service = StorageConnectFacade::adapter($this->driver)->service();
 
-        $this->assertInstanceOf(Dropbox::class, $service);
+        $this->assertInstanceOf(Client::class, $service);
     }
 
     protected function mockProvider()
@@ -48,9 +57,9 @@ class DropboxTest extends DriverTestCase
 
     protected function mockService()
     {
-        $service = mock(Dropbox::class);
+        $service = mock(Client::class);
 
-        $service->shouldReceive('getSpaceUsage')->andReturn([
+        $service->shouldReceive('rpcEndpointRequest')->with('users/get_space_usage')->andReturn([
             "used" => 314159265,
             "allocation" => [
                 ".tag" => "individual",
