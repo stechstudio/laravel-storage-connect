@@ -1,10 +1,9 @@
 # Laravel Storage Connect
 
-**This package is no longer being maintained. It is functional, at least for the Dropbox driver. However we don't plan to do much new development with this package. If you want to take over the development/maintenance, open an issue to let us know.**
+**Maintenance status:** the Dropbox driver is actively maintained (built on [spatie/dropbox-api](https://github.com/spatie/dropbox-api), with automatic refresh of short-lived access tokens). The Google Drive driver is legacy and not currently recommended for production use.
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/stechstudio/laravel-storage-connect.svg?style=flat-square)](https://packagist.org/packages/stechstudio/laravel-storage-connect)
-[![Build Status](https://img.shields.io/travis/stechstudio/laravel-storage-connect/master.svg?style=flat-square)](https://travis-ci.org/stechstudio/laravel-storage-connect)
-[![Quality Score](https://img.shields.io/scrutinizer/g/stechstudio/laravel-storage-connect.svg?style=flat-square)](https://scrutinizer-ci.com/g/stechstudio/laravel-storage-connect)
+[![Tests](https://github.com/stechstudio/laravel-storage-connect/actions/workflows/tests.yml/badge.svg)](https://github.com/stechstudio/laravel-storage-connect/actions/workflows/tests.yml)
 [![Total Downloads](https://img.shields.io/packagist/dt/stechstudio/laravel-storage-connect.svg?style=flat-square)](https://packagist.org/packages/stechstudio/laravel-storage-connect)
 
 This package is designed to drastically simplify the process of authenticating to a user's cloud storage account uploading files.

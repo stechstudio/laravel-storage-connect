@@ -17,4 +17,10 @@ This package uses `/storage-connect/callback/dropbox` as the path for the Dropbo
 
 ## Copy your credentials
 
-Copy the App key and the App secret, store them as `DROPBOX_KEY` and `DROPBOX_SECRET`**** in your .env file, respectively.
+Copy the App key and the App secret, store them as `DROPBOX_KEY` and `DROPBOX_SECRET` in your .env file, respectively.
+
+## Access tokens and refresh
+
+Dropbox stopped issuing long-lived access tokens in September 2021. This package requests **offline access** during authorization (`token_access_type=offline`), so the stored token includes a `refresh_token` alongside the short-lived (~4 hour) `access_token`. Expired access tokens are refreshed automatically — proactively when the expiration is known, or reactively on a 401 — and the refreshed token is persisted back to the `CloudStorage` record.
+
+Connections authorized before September 2021 hold legacy long-lived tokens and keep working as-is until Dropbox revokes them. Re-authorizing such a connection upgrades it to a refreshable token.
