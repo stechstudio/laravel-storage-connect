@@ -18,10 +18,16 @@ abstract class TestCase extends Orchestra
         $this->artisan('migrate', ['--database' => 'testbench']);
         $this->loadLaravelMigrations(['--database' => 'testbench']);
 
-        $factory = app(\Illuminate\Database\Eloquent\Factory::class);
-        require(__DIR__ . "/ModelFactory.php");
-
         Mockery::globalHelpers();
+    }
+
+    protected function createTestUser(): TestUser
+    {
+        return TestUser::create([
+            'name' => 'Test User',
+            'email' => uniqid('user', true) . '@example.com',
+            'password' => 'secret',
+        ]);
     }
 
     /**

@@ -56,7 +56,7 @@ abstract class DriverTestCase extends TestCase
         Event::fake();
 
         /** @var CloudStorage $storage */
-        $storage = factory(TestUser::class)->create()->getCloudStorage($this->driver);
+        $storage = $this->createTestUser()->getCloudStorage($this->driver);
 
         $storage->adapter()->setService($this->mockService());
         app()->instance($this->adapterClass, $storage->adapter());

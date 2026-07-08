@@ -55,7 +55,7 @@ class AuthorizeTest extends TestCase
     protected function getResponse($final = null)
     {
         $this->setupDropbox();
-        return factory(TestUser::class)->create()->dropbox->authorize($final);
+        return $this->createTestUser()->dropbox->authorize($final);
     }
 
     protected function getParsedUrl()

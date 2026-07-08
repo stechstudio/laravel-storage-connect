@@ -26,7 +26,7 @@ class UploadTest extends TestCase
         parent::setUp();
 
         $this->setupDropbox();
-        $this->storage = factory(TestUser::class)->create()->dropbox;
+        $this->storage = $this->createTestUser()->dropbox;
         $this->storage->fill(['connected' => 1, 'enabled' => 1])->save();
 
         app()->instance('sts.storage-connect.adapter.dropbox', new UploadTestAdapter([]));

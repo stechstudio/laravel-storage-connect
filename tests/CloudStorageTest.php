@@ -51,7 +51,7 @@ class CloudStorageTest extends TestCase
 
     public function testOwnerRelationship()
     {
-        $u = factory(TestUser::class)->create();
+        $u = $this->createTestUser();
 
         $this->assertTrue($u->dropbox->owner->is($u));
 
@@ -61,7 +61,7 @@ class CloudStorageTest extends TestCase
     public function testEnablingDisabling()
     {
         /** @var CloudStorage $s */
-        $s = factory(TestUser::class)->create()->dropbox;
+        $s = $this->createTestUser()->dropbox;
         $s->connected = 1;
 
         $this->assertFalse($s->isEnabled());
@@ -96,7 +96,7 @@ class CloudStorageTest extends TestCase
         $this->setupDropbox();
 
         /** @var CloudStorage $s */
-        $s = factory(TestUser::class)->create()->dropbox;
+        $s = $this->createTestUser()->dropbox;
 
         $this->assertInstanceOf(AbstractAdapter::class, $s->adapter());
 
@@ -108,7 +108,7 @@ class CloudStorageTest extends TestCase
     public function testNeedToCheckQuota()
     {
         /** @var CloudStorage $s */
-        $s = factory(TestUser::class)->create()->dropbox;
+        $s = $this->createTestUser()->dropbox;
 
         $this->assertNull($s->space_checked_at);
         $this->assertTrue($s->shouldCheckSpace());
@@ -129,7 +129,7 @@ class CloudStorageTest extends TestCase
         $this->setupDropbox();
 
         /** @var CloudStorage $s */
-        $s = factory(TestUser::class)->create()->dropbox;
+        $s = $this->createTestUser()->dropbox;
 
         $s->updateQuota(new Quota(1000, 999));
         $this->assertTrue($s->isFull());

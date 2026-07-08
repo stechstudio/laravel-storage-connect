@@ -19,18 +19,19 @@
         }
     ],
     "require": {
+        "php": "^8.2",
         "google/apiclient": "^2.2",
-        "spatie/flysystem-dropbox": "^3.0",
-        "spatie/dropbox-api": "^1.17",
+        "graham-campbell/guzzle-factory": "^6.0|^7.0",
+        "guzzlehttp/guzzle": "^7.0",
+        "spatie/dropbox-api": "^1.24",
         "socialiteproviders/dropbox": "^4.0",
         "socialiteproviders/google": "^3.0||^4.0",
         "stechstudio/backoff": "^1.0"
     },
     "require-dev": {
-        "mockery/mockery": "^1.1",
-        "orchestra/database": "^4.0",
-        "orchestra/testbench": "^4.0",
-        "phpunit/phpunit": "^8.0"
+        "mockery/mockery": "^1.6",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^10.5|^11.0"
     },
     "autoload": {
         "psr-4": {
